@@ -45,7 +45,11 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: rust
-      - uses: taiki-e/install-action@cargo-ndk
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-binstall
+      - name: Install cargo-ndk
+        run: cargo binstall --no-confirm cargo-ndk
       - uses: actions/setup-python@v7.0.0
         with:
           python-version: '3.12'
