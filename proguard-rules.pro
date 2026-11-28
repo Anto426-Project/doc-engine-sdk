@@ -1,0 +1,16 @@
+# Build-time rules: a published library must retain its callable ABI and JNI entry points.
+# The final application R8 pass can shrink/rename unused public APIs.
+-keepattributes Signature,InnerClasses,EnclosingMethod,Exceptions,*Annotation*
+-keep class kotlin.Metadata { *; }
+-allowaccessmodification
+-keep,includedescriptorclasses,allowoptimization public class com.anto426.docengine.** { public protected *; }
+-keep,includedescriptorclasses,allowoptimization @kotlin.PublishedApi class * { *; }
+-keepclassmembers,includedescriptorclasses,allowoptimization class * { @kotlin.PublishedApi *; }
+
+# JNI contract: Rust exports exact Java_com_anto426_docengine_internal_NativeDocEngine_* symbols.
+-keep class com.anto426.docengine.internal.NativeDocEngine {
+    native <methods>;
+}
+
+# Independently minified SDKs must not produce colliding names such as a.a.
+-repackageclasses com.anto426.docengine.obfuscated

@@ -1,0 +1,20 @@
+doc-engine-sdk
+Copyright (c) 2026 Anto426-Project
+
+This library embeds pure-Rust document parsing, layout, and rendering engines
+extracted from the open-source Storytold Craft suite, dual-licensed under
+MIT OR Apache-2.0:
+
+- PdfCraft (https://github.com/storytold/pdfcraft)
+  Crates: pdfcraft-geom, pdfcraft-cos, pdfcraft-fonts, pdfcraft-render
+  Vendored patches: lopdf, vello_common, vello_cpu
+
+- WordCraft (https://github.com/storytold/wordcraft)
+  Crates: wordcraft-geom, wordcraft-doc, wordcraft-fonts, wordcraft-layout,
+          wordcraft-docx, wordcraft-docbin, wordcraft-formats, wordcraft-pdf
+
+- Craft Shared Libraries (https://github.com/storytold/craft-libs)
+  Shared PDF, OOXML, ODF, RTF, Markdown, HTML, LaTeX, and rasterization crates.
+
+Bundled OFL-1.1 fallback fonts included inside wordcraft-fonts remain under
+their original SIL Open Font License 1.1 terms.
