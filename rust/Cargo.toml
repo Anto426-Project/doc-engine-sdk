@@ -100,27 +100,15 @@ too_many_arguments = "allow"
 type_complexity = "allow"
 
 [profile.release]
-opt-level = "s"
-lto = "thin"
+opt-level = "z"
+lto = "fat"
 codegen-units = 1
-strip = "symbols"
-panic = "unwind"
+strip = true
+panic = "abort"
 
-# Full auto-vectorization (ARM64 NEON / x86_64 SIMD) on the rasterization & decoding hot path
+# Keep SIMD-friendly sizing on the rasterizer hot loop without heavy loop-unrolling bloat
 [profile.release.package.vello_cpu]
-opt-level = 3
-
-[profile.release.package.vello_common]
-opt-level = 3
-
-[profile.release.package.hayro]
-opt-level = 3
-
-[profile.release.package.hayro-interpret]
-opt-level = 3
-
-[profile.release.package.zlib-rs]
-opt-level = 3
+opt-level = "s"
 
 [patch.crates-io]
 krilla = { git = "https://github.com/storytold/craft-libs", rev = "0b8bbaf4c842da2d47de7b3fddd7170ba6115541" }
