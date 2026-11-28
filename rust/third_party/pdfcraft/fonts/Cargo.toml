@@ -13,10 +13,10 @@ workspace = true
 craft-fonts-build = { workspace = true }
 craft-pdf = { workspace = true }
 pdfcraft-cos = { workspace = true }
-# Glyph outlines of the bundled script font (typed signatures); already in the tree via egui.
-skrifa = "0.44"
-# Arabic shaping for text written into PDFs; already in the tree via egui, on the same read-fonts.
-harfrust = "0.12"
+# Glyph outlines of the bundled script font (typed signatures); unified with workspace skrifa.
+skrifa = { workspace = true }
+# Arabic shaping for text written into PDFs; unified with workspace harfrust.
+harfrust = { workspace = true }
 unicode-bidi = "0.3"
 
 [build-dependencies]

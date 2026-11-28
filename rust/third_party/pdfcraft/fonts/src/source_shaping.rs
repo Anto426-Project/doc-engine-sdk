@@ -78,8 +78,9 @@ fn shape_inner(bytes: &[u8], text: &str, legacy_thai: bool) -> Result<ShapedRun,
     {
         return Err("the source subset has no contextual substitution tables; select its full font".into());
     }
-    let data = ShaperData::new(&face);
-    let shaper = data.shaper(&face).build();
+    let hb_face = harfrust::FontRef::new(bytes).map_err(|e| e.to_string())?;
+    let data = ShaperData::new(&hb_face);
+    let shaper = data.shaper(&hb_face).build();
     let em = f64::from(shaper.units_per_em().max(1));
     let base = if unicode_bidi::get_base_direction(text) == unicode_bidi::Direction::Rtl { Level::rtl() } else { Level::ltr() };
     let bidi = ParagraphBidiInfo::new(text, Some(base));

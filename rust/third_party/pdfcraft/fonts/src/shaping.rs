@@ -45,11 +45,11 @@ impl ShapedScript {
     }
 }
 
-fn face(script: ShapedScript) -> Option<&'static (FontRef<'static>, ShaperData)> {
-    static FACE: OnceLock<Option<(FontRef<'static>, ShaperData)>> = OnceLock::new();
-    static HEBREW: OnceLock<Option<(FontRef<'static>, ShaperData)>> = OnceLock::new();
-    static THAI: OnceLock<Option<(FontRef<'static>, ShaperData)>> = OnceLock::new();
-    static LATIN: OnceLock<Option<(FontRef<'static>, ShaperData)>> = OnceLock::new();
+fn face(script: ShapedScript) -> Option<&'static (FontRef<'static>, harfrust::FontRef<'static>, ShaperData)> {
+    static FACE: OnceLock<Option<(FontRef<'static>, harfrust::FontRef<'static>, ShaperData)>> = OnceLock::new();
+    static HEBREW: OnceLock<Option<(FontRef<'static>, harfrust::FontRef<'static>, ShaperData)>> = OnceLock::new();
+    static THAI: OnceLock<Option<(FontRef<'static>, harfrust::FontRef<'static>, ShaperData)>> = OnceLock::new();
+    static LATIN: OnceLock<Option<(FontRef<'static>, harfrust::FontRef<'static>, ShaperData)>> = OnceLock::new();
     let cache = match script {
         ShapedScript::Arabic => &FACE,
         ShapedScript::Hebrew => &HEBREW,
@@ -58,16 +58,18 @@ fn face(script: ShapedScript) -> Option<&'static (FontRef<'static>, ShaperData)>
     };
     cache
         .get_or_init(|| {
-            let font = FontRef::new(script.font()?.bytes).ok()?;
-            let data = ShaperData::new(&font);
-            Some((font, data))
+            let bytes = script.font()?.bytes;
+            let font = FontRef::new(bytes).ok()?;
+            let hb_font = harfrust::FontRef::new(bytes).ok()?;
+            let data = ShaperData::new(&hb_font);
+            Some((font, hb_font, data))
         })
         .as_ref()
 }
 
 /// Whether the Arabic document face has a glyph for `c` (false without the face).
 pub fn arabic_has(c: char) -> bool {
-    face(ShapedScript::Arabic).is_some_and(|(font, _)| font.charmap().map(c).is_some())
+    face(ShapedScript::Arabic).is_some_and(|(font, _, _)| font.charmap().map(c).is_some())
 }
 
 /// Shape one directional run of `text` with the Arabic document face. The clusters come in
@@ -79,7 +81,7 @@ pub fn shape_arabic(text: &str, rtl: bool) -> Result<Vec<ShapedCluster>, GlyphEr
 
 /// Whether the Hebrew document face has a glyph for `c` (false without the face).
 pub fn hebrew_has(c: char) -> bool {
-    face(ShapedScript::Hebrew).is_some_and(|(font, _)| font.charmap().map(c).is_some())
+    face(ShapedScript::Hebrew).is_some_and(|(font, _, _)| font.charmap().map(c).is_some())
 }
 
 /// Shape one directional run of `text` with the Hebrew document face, clusters in drawing order.
@@ -89,7 +91,7 @@ pub fn shape_hebrew(text: &str, rtl: bool) -> Result<Vec<ShapedCluster>, GlyphEr
 }
 
 pub fn thai_has(c: char) -> bool {
-    face(ShapedScript::Thai).is_some_and(|(font, _)| font.charmap().map(c).is_some())
+    face(ShapedScript::Thai).is_some_and(|(font, _, _)| font.charmap().map(c).is_some())
 }
 
 /// Shape Thai with grapheme clusters so Sara Am decomposition and stacked marks keep their
@@ -100,7 +102,7 @@ pub fn shape_thai(text: &str) -> Result<Vec<ShapedCluster>, GlyphError> {
 
 /// Whether the bundled Inter face has a glyph for `c`.
 pub fn latin_has(c: char) -> bool {
-    face(ShapedScript::Latin).is_some_and(|(font, _)| font.charmap().map(c).is_some_and(|g| g.to_u32() != 0))
+    face(ShapedScript::Latin).is_some_and(|(font, _, _)| font.charmap().map(c).is_some_and(|g| g.to_u32() != 0))
 }
 
 /// Shape a left-to-right run of Latin, Greek or Cyrillic `text` with the bundled Inter face,
@@ -131,8 +133,8 @@ fn latin_run(text: &str) -> LatinRun {
 }
 
 fn shape_script(text: &str, rtl: bool, kind: ShapedScript) -> Result<Vec<ShapedCluster>, GlyphError> {
-    let (font, data) = face(kind).ok_or(GlyphError::NoFont)?;
-    let shaper = data.shaper(font).build();
+    let (_font, hb_font, data) = face(kind).ok_or(GlyphError::NoFont)?;
+    let shaper = data.shaper(hb_font).build();
     let scale = 1.0 / f64::from(shaper.units_per_em().max(1));
     let mut buffer = UnicodeBuffer::new();
     buffer.push_str(text);
@@ -190,7 +192,7 @@ pub fn arabic_glyph(id: u32) -> Result<GlyphOutline, GlyphError> {
 
 /// A bounded outline from the same face that produced the shaped glyph id.
 pub fn shaped_glyph(script: ShapedScript, id: u32) -> Result<GlyphOutline, GlyphError> {
-    let (font, _) = face(script).ok_or(GlyphError::NoFont)?;
+    let (font, _, _) = face(script).ok_or(GlyphError::NoFont)?;
     glyph(font, id)
 }
 
