@@ -5,6 +5,10 @@ rustflags = [
     "-C", "link-arg=-Wl,--icf=all",
     "-C", "link-arg=-Wl,--as-needed",
     "-C", "link-arg=-Wl,-z,max-page-size=16384",
+    "-Z", "unstable-options",
+    "-C", "panic=immediate-abort",
+    "-Z", "location-detail=none",
+    "-Z", "fmt-debug=none",
 ]
 
 [target.x86_64-linux-android]
@@ -14,4 +18,8 @@ rustflags = [
     "-C", "link-arg=-Wl,--icf=all",
     "-C", "link-arg=-Wl,--as-needed",
     "-C", "link-arg=-Wl,-z,max-page-size=16384",
+    "-Z", "unstable-options",
+    "-C", "panic=immediate-abort",
+    "-Z", "location-detail=none",
+    "-Z", "fmt-debug=none",
 ]

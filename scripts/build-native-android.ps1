@@ -16,8 +16,8 @@ try {
     cargo build --release -p doc-engine-ffi
     if ($LASTEXITCODE -ne 0) { throw "Host build failed" }
 
-    # 2. Android JNI libraries (arm64-v8a, x86_64)
-    cargo ndk -t arm64-v8a -t x86_64 -P 29 -o "$root\src\androidMain\jniLibs" build --release -p doc-engine-ffi
+    # 2. Android JNI libraries (arm64-v8a, x86_64) rebuilt with minimal std & panic=immediate-abort
+    cargo +nightly ndk -t arm64-v8a -t x86_64 -P 29 -o "$root\src\androidMain\jniLibs" build --release -p doc-engine-ffi -Z build-std=std,panic_abort -Z build-std-features=optimize_for_size
     if ($LASTEXITCODE -ne 0) { throw "Android NDK build failed" }
 } finally {
     Pop-Location
