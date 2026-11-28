@@ -9,9 +9,10 @@ description = "WordCraft import/export: plain text, Markdown, HTML, RTF, OpenDoc
 workspace = true
 
 [features]
+mail-merge = ["dep:craft-sheet", "dep:craft-ods", "dep:craft-xls", "dep:craft-xlsx"]
 # `sheet::xls_fixture`, the binary workbook builder other crates' tests share; turned on only as a
 # dev-dependency, so never built into the app.
-test-support = ["craft-xls/test-support"]
+test-support = ["mail-merge", "craft-xls?/test-support"]
 
 [dependencies]
 wordcraft-doc = { workspace = true }
@@ -25,10 +26,10 @@ craft-html = { workspace = true }
 craft-latex = { workspace = true }
 craft-math = { workspace = true }
 craft-mime = { workspace = true }
-craft-sheet = { workspace = true }
-craft-ods = { workspace = true }
-craft-xls = { workspace = true }
-craft-xlsx = { workspace = true }
+craft-sheet = { workspace = true, optional = true }
+craft-ods = { workspace = true, optional = true }
+craft-xls = { workspace = true, optional = true }
+craft-xlsx = { workspace = true, optional = true }
 craft-zip = { workspace = true }
 wordcraft-geom = { workspace = true, features = ["image"] }
 craft-metafile = { workspace = true }

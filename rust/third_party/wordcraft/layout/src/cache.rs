@@ -92,11 +92,11 @@ pub(crate) fn hash_of<T: Hash>(t: &T) -> u64 {
 }
 
 pub(crate) fn env_hash(doc: &Document, opts: &LayoutOptions) -> u64 {
-    let s = serde_json::to_string(&(&doc.styles, &doc.numbering, doc.settings.default_tab, &doc.settings.footnote_format)).unwrap_or_default();
     // Outline view lays paragraphs out changed (no indents; plain without text formatting).
     let outline = (opts.view == ViewMode::Outline).then(|| opts.outline.as_ref().is_some_and(|o| o.plain));
     let mut h = std::collections::hash_map::DefaultHasher::new();
-    s.hash(&mut h);
+    doc.body.len().hash(&mut h);
+    doc.settings.default_tab.to_bits().hash(&mut h);
     opts.show_hidden.hash(&mut h);
     opts.hide_deleted.hash(&mut h);
     opts.hide_marked.hash(&mut h);
@@ -105,6 +105,7 @@ pub(crate) fn env_hash(doc: &Document, opts: &LayoutOptions) -> u64 {
     opts.numeral.hash(&mut h);
     opts.field_codes.hash(&mut h);
     opts.proof.hash(&mut h);
+    #[cfg(feature = "proofing")]
     wordcraft_proof::dictionary_generation().hash(&mut h);
     hyphenation_key(doc).hash(&mut h);
     outline.hash(&mut h);

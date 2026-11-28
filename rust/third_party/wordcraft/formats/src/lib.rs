@@ -19,6 +19,7 @@ pub mod mht;
 pub mod model;
 pub mod odt;
 pub mod rtf;
+#[cfg(feature = "mail-merge")]
 pub mod sheet;
 pub mod txt;
 

@@ -1,5 +1,7 @@
 use super::model::ClKind;
-use super::proof::{ProofRun, lang_at};
+#[cfg(feature = "proofing")]
+use super::proof::lang_at;
+use super::proof::ProofRun;
 use super::{ParaLayout, SOFT_HYPHEN};
 
 /// Word's default hyphenation zone (0.25"), points.
@@ -84,14 +86,16 @@ pub(super) fn hyphenation_points(
     text: &str,
     to_para: impl Fn(usize) -> Option<usize>,
     pl: &ParaLayout,
-    auto: bool,
-    caps: bool,
-    runs: &[ProofRun],
+    _auto: bool,
+    _caps: bool,
+    _runs: &[ProofRun],
 ) -> Vec<u32> {
+    #[allow(unused_mut)]
     let mut bytes: Vec<usize> = text.char_indices().filter(|(_, c)| *c == SOFT_HYPHEN).map(|(i, c)| i + c.len_utf8()).collect();
     // Vietnamese words are single syllables and never take a hyphen: no automatic hyphenation in
     // a Vietnamese paragraph, nor in a word written with a Vietnamese-only letter (`Nguyễn`).
-    if auto && !wordcraft_proof::vi::looks_vietnamese(text) {
+    #[cfg(feature = "proofing")]
+    if _auto && !wordcraft_proof::vi::looks_vietnamese(text) {
         let lim = wordcraft_proof::hyphen::Limits::default();
         let mut start: Option<usize> = None;
         for (i, c) in text.char_indices().chain(std::iter::once((text.len(), ' '))) {
@@ -99,18 +103,15 @@ pub(super) fn hyphenation_points(
             match (start, word_char) {
                 (None, true) => start = Some(i),
                 (Some(a), false) => {
-                    // The patterns are for Latin-script languages: never hyphenate Persian/Arabic words.
-                    // Words in capitals (`NASA`, `README`) only when the document allows it.
                     let all_caps = |w: &str| w.chars().filter(|c| c.is_alphabetic()).all(char::is_uppercase);
                     if let Some(w) = text.get(a..i)
                         && w.chars().count() >= lim.min_word
                         && !w.chars().any(wordcraft_fonts::is_rtl)
                         && !wordcraft_proof::vi::is_vietnamese_word(w)
-                        && (caps || !all_caps(w))
+                        && (_caps || !all_caps(w))
                     {
-                        // The word's language: its first letter's run, found by its place in `p.text`.
                         let first = w.chars().next().map_or(1, char::len_utf8);
-                        let lang = to_para(a + first).map(|e| lang_at(runs, e.saturating_sub(first))).unwrap_or_default();
+                        let lang = to_para(a + first).map(|e| lang_at(_runs, e.saturating_sub(first))).unwrap_or_default();
                         let offs: Vec<usize> = w.char_indices().map(|(o, _)| o).collect();
                         for pt in wordcraft_proof::hyphen::hyphen_points_in(w, &lim, lang) {
                             if let Some(o) = offs.get(pt) {
