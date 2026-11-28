@@ -1,0 +1,49 @@
+[package]
+name = "doc-engine-core"
+description = "Unified pure-Rust document engine built on Storytold Craft crates (PDF, Word, ODT, RTF, Markdown, HTML, LaTeX, Plain Text)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = ["pdf", "word"]
+pdf = ["dep:pdfcraft-render", "dep:pdfcraft-geom", "dep:pdfcraft-cos", "dep:pdfcraft-fonts"]
+word = [
+    "pdf",
+    "dep:wordcraft-doc",
+    "dep:wordcraft-docx",
+    "dep:wordcraft-docbin",
+    "dep:wordcraft-formats",
+    "dep:wordcraft-pdf",
+    "dep:wordcraft-fonts",
+    "dep:wordcraft-layout",
+    "dep:wordcraft-geom",
+]
+# Reserved feature flags for future Storytold Craft engines:
+# grid = ["pdf", "dep:gridcraft-pdf", ...]
+# deck = ["pdf", "dep:deckcraft-pdf", ...]
+grid = []
+deck = []
+
+[dependencies]
+pdfcraft-render = { workspace = true, optional = true }
+pdfcraft-geom = { workspace = true, optional = true }
+pdfcraft-cos = { workspace = true, optional = true }
+pdfcraft-fonts = { workspace = true, optional = true }
+
+wordcraft-doc = { workspace = true, optional = true }
+wordcraft-docx = { workspace = true, optional = true }
+wordcraft-docbin = { workspace = true, optional = true }
+wordcraft-formats = { workspace = true, optional = true }
+wordcraft-pdf = { workspace = true, optional = true }
+wordcraft-fonts = { workspace = true, optional = true }
+wordcraft-layout = { workspace = true, optional = true }
+wordcraft-geom = { workspace = true, optional = true }
+
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+log = { workspace = true }
+
+[lints]
+workspace = true

@@ -1,0 +1,27 @@
+[package]
+name = "doc-engine-ffi"
+description = "JNI and C-ABI bindings for doc-engine-core (Android, JVM host tests, iOS)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "doc_engine"
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[features]
+default = ["pdf", "word", "jni"]
+pdf = ["doc-engine-core/pdf"]
+word = ["doc-engine-core/word"]
+grid = ["doc-engine-core/grid"]
+deck = ["doc-engine-core/deck"]
+jni = ["dep:jni"]
+
+[dependencies]
+doc-engine-core = { workspace = true, default-features = false }
+serde = { workspace = true }
+serde_json = { workspace = true }
+jni = { workspace = true, optional = true }
+
+[lints]
+workspace = true
