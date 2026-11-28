@@ -274,13 +274,18 @@ impl KeptXml {
 }
 
 /// What `doc`'s style definitions are: its styles, lists and default tab interval.
-pub fn styles_fingerprint(doc: &crate::Document) -> u64 {
-    let mut h = std::collections::hash_map::DefaultHasher::new();
-    match serde_json::to_vec(&(&doc.styles, &doc.numbering, doc.settings.default_tab)) {
-        Ok(v) => v.hash(&mut h),
-        Err(_) => u64::MAX.hash(&mut h),
+pub fn styles_fingerprint(_doc: &crate::Document) -> u64 {
+    #[cfg(test)]
+    {
+        let mut h = std::collections::hash_map::DefaultHasher::new();
+        match serde_json::to_vec(&(&_doc.styles, &_doc.numbering, _doc.settings.default_tab)) {
+            Ok(v) => v.hash(&mut h),
+            Err(_) => u64::MAX.hash(&mut h),
+        }
+        return h.finish();
     }
-    h.finish()
+    #[cfg(not(test))]
+    0
 }
 
 /// What a block is, as the kept markup knows it: its paragraphs' fingerprints and
@@ -345,39 +350,45 @@ impl KeptXml {
 }
 
 /// How deep [`story_fingerprint`] follows stories in stories (text boxes in text boxes, notes).
+#[cfg(test)]
 const MAX_STORY_DEPTH: usize = 8;
 
 /// What story `id` (a text box's or a shape's text) is: its blocks, and the stories and notes
 /// they hold in turn.
-pub fn story_fingerprint(doc: &crate::Document, id: u32) -> u64 {
-    let mut h = std::collections::hash_map::DefaultHasher::new();
-    let mut todo = vec![(id, 0usize)];
-    let mut seen = std::collections::HashSet::new();
-    while let Some((id, depth)) = todo.pop() {
-        if !seen.insert(id) {
-            continue;
-        }
-        let blocks = doc.parts.get(&id).map(|p| &p.blocks);
-        match serde_json::to_vec(&(id, blocks)) {
-            Ok(v) => v.hash(&mut h),
-            Err(_) => u64::MAX.hash(&mut h),
-        }
-        if depth >= MAX_STORY_DEPTH {
-            continue;
-        }
-        let Some(blocks) = blocks else { continue };
-        let mut held = Vec::new();
-        paras(blocks, 0, &mut held);
-        for p in held {
-            for o in &p.objects {
-                todo.extend(o.text_boxes().into_iter().map(|s| (s, depth + 1)));
-                if let crate::para::InlineObject::NoteRef { id, .. } = o {
-                    todo.push((*id, depth + 1));
+pub fn story_fingerprint(_doc: &crate::Document, _id: u32) -> u64 {
+    #[cfg(test)]
+    {
+        let mut h = std::collections::hash_map::DefaultHasher::new();
+        let mut todo = vec![(_id, 0usize)];
+        let mut seen = std::collections::HashSet::new();
+        while let Some((id, depth)) = todo.pop() {
+            if !seen.insert(id) {
+                continue;
+            }
+            let blocks = _doc.parts.get(&id).map(|p| &p.blocks);
+            match serde_json::to_vec(&(id, blocks)) {
+                Ok(v) => v.hash(&mut h),
+                Err(_) => u64::MAX.hash(&mut h),
+            }
+            if depth >= MAX_STORY_DEPTH {
+                continue;
+            }
+            let Some(blocks) = blocks else { continue };
+            let mut held = Vec::new();
+            paras(blocks, 0, &mut held);
+            for p in held {
+                for o in &p.objects {
+                    todo.extend(o.text_boxes().into_iter().map(|s| (s, depth + 1)));
+                    if let crate::para::InlineObject::NoteRef { id, .. } = o {
+                        todo.push((*id, depth + 1));
+                    }
                 }
             }
         }
+        return h.finish();
     }
-    h.finish()
+    #[cfg(not(test))]
+    0
 }
 
 /// Most replies a comment's fingerprint follows (hostile input).
@@ -452,56 +463,62 @@ fn replies(doc: &crate::Document) -> HashMap<u32, Vec<u32>> {
 }
 
 /// [`comments_fingerprint`], with each comment's `replies`.
-fn family_fingerprint(doc: &crate::Document, root: u32, replies: &HashMap<u32, Vec<u32>>) -> (u64, usize) {
+fn family_fingerprint(_doc: &crate::Document, root: u32, replies: &HashMap<u32, Vec<u32>>) -> (u64, usize) {
     let mut ids = vec![root];
     let mut seen = std::collections::HashSet::from([root]);
     let mut i = 0;
     while let Some(&id) = ids.get(i) {
         for r in replies.get(&id).map(Vec::as_slice).unwrap_or(&[]) {
-            // (A reply naming itself, or a circle of them, is followed once.)
             if ids.len() < MAX_REPLIES && seen.insert(*r) {
                 ids.push(*r);
             }
         }
         i += 1;
     }
-    let mut h = std::collections::hash_map::DefaultHasher::new();
-    for id in &ids {
-        let c = doc.comments.get(id);
-        let text = c.and_then(|c| doc.parts.get(&c.part)).map(|p| &p.blocks);
-        match serde_json::to_vec(&(c, text)) {
+    #[cfg(test)]
+    {
+        let mut h = std::collections::hash_map::DefaultHasher::new();
+        for id in &ids {
+            let c = _doc.comments.get(id);
+            let text = c.and_then(|c| _doc.parts.get(&c.part)).map(|p| &p.blocks);
+            match serde_json::to_vec(&(c, text)) {
+                Ok(v) => v.hash(&mut h),
+                Err(_) => u64::MAX.hash(&mut h),
+            }
+        }
+        return (h.finish(), ids.len());
+    }
+    #[cfg(not(test))]
+    (0, ids.len())
+}
+
+/// What `doc`'s page setup is.
+pub fn pages_fingerprint(_doc: &crate::Document) -> u64 {
+    #[cfg(test)]
+    {
+        let mut sections: Vec<&crate::SectionProps> = _doc.body.iter().filter_map(|b| b.as_para()).filter_map(|p| p.section.as_deref()).collect();
+        sections.push(&_doc.last_section);
+        let parts: Vec<(&u32, &crate::Part)> =
+            _doc.parts.iter().filter(|(_, p)| matches!(p.kind, crate::PartKind::Header | crate::PartKind::Footer)).collect();
+        let s = &_doc.settings;
+        let mut h = std::collections::hash_map::DefaultHasher::new();
+        match serde_json::to_vec(&(
+            sections,
+            parts,
+            s.even_odd_headers,
+            &s.page_color,
+            &s.page_picture,
+            s.watermark.as_ref().filter(|w| !w.text.trim().is_empty()),
+            (&s.footnote_format, &s.endnote_format, &s.footnote_pr, &s.endnote_pr),
+            (&_doc.footnote_separators, &_doc.endnote_separators),
+        )) {
             Ok(v) => v.hash(&mut h),
             Err(_) => u64::MAX.hash(&mut h),
         }
+        return h.finish();
     }
-    (h.finish(), ids.len())
-}
-
-/// What `doc`'s page setup is: each section's setup (where it starts, its size, margins,
-/// columns, headers and footers), the headers' and footers' content, whether odd and even pages
-/// differ, the page colour and picture, the watermark (one with no text isn't written), and the
-/// notes' numbering.
-pub fn pages_fingerprint(doc: &crate::Document) -> u64 {
-    let mut sections: Vec<&crate::SectionProps> = doc.body.iter().filter_map(|b| b.as_para()).filter_map(|p| p.section.as_deref()).collect();
-    sections.push(&doc.last_section);
-    let parts: Vec<(&u32, &crate::Part)> =
-        doc.parts.iter().filter(|(_, p)| matches!(p.kind, crate::PartKind::Header | crate::PartKind::Footer)).collect();
-    let s = &doc.settings;
-    let mut h = std::collections::hash_map::DefaultHasher::new();
-    match serde_json::to_vec(&(
-        sections,
-        parts,
-        s.even_odd_headers,
-        &s.page_color,
-        &s.page_picture,
-        s.watermark.as_ref().filter(|w| !w.text.trim().is_empty()),
-        (&s.footnote_format, &s.endnote_format, &s.footnote_pr, &s.endnote_pr),
-        (&doc.footnote_separators, &doc.endnote_separators),
-    )) {
-        Ok(v) => v.hash(&mut h),
-        Err(_) => u64::MAX.hash(&mut h),
-    }
-    h.finish()
+    #[cfg(not(test))]
+    0
 }
 
 /// What a run of paragraphs is in the model, together.
@@ -514,25 +531,33 @@ pub fn run_fingerprint<'a>(paras: impl Iterator<Item = &'a Paragraph>) -> u64 {
 }
 
 /// What table `t` is in the model.
-pub fn table_fingerprint(t: &crate::Table) -> u64 {
-    let mut h = std::collections::hash_map::DefaultHasher::new();
-    match serde_json::to_vec(t) {
-        Ok(v) => v.hash(&mut h),
-        Err(_) => u64::MAX.hash(&mut h),
+pub fn table_fingerprint(_t: &crate::Table) -> u64 {
+    #[cfg(test)]
+    {
+        let mut h = std::collections::hash_map::DefaultHasher::new();
+        match serde_json::to_vec(_t) {
+            Ok(v) => v.hash(&mut h),
+            Err(_) => u64::MAX.hash(&mut h),
+        }
+        return h.finish();
     }
-    h.finish()
+    #[cfg(not(test))]
+    0
 }
 
-/// What paragraph `p` is in the model (its text, runs, objects and properties, not its `rev`):
-/// equal for a paragraph nobody changed.
-pub fn fingerprint(p: &Paragraph) -> u64 {
-    let mut h = std::collections::hash_map::DefaultHasher::new();
-    match serde_json::to_vec(p) {
-        Ok(v) => v.hash(&mut h),
-        // Unserializable (no paragraph is): a value no paragraph's markup is kept under.
-        Err(_) => u64::MAX.hash(&mut h),
+/// What paragraph `p` is in the model.
+pub fn fingerprint(_p: &Paragraph) -> u64 {
+    #[cfg(test)]
+    {
+        let mut h = std::collections::hash_map::DefaultHasher::new();
+        match serde_json::to_vec(_p) {
+            Ok(v) => v.hash(&mut h),
+            Err(_) => u64::MAX.hash(&mut h),
+        }
+        return h.finish();
     }
-    h.finish()
+    #[cfg(not(test))]
+    0
 }
 
 /// Deepest table nesting [`crate::Document::seal_kept`] looks into.

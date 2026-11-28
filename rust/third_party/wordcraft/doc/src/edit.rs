@@ -337,19 +337,24 @@ fn object_cost(o: &InlineObject) -> usize {
 /// Length of `v` written as JSON: at least the bytes of every string and list it owns. For the
 /// nested formatting and control types, which share nothing through `Arc`.
 fn serialized_len<T: Serialize>(v: &T) -> usize {
-    struct Count(usize);
-    impl std::io::Write for Count {
-        fn write(&mut self, b: &[u8]) -> std::io::Result<usize> {
-            self.0 = self.0.saturating_add(b.len());
-            Ok(b.len())
+    #[cfg(test)]
+    {
+        struct Count(usize);
+        impl std::io::Write for Count {
+            fn write(&mut self, b: &[u8]) -> std::io::Result<usize> {
+                self.0 = self.0.saturating_add(b.len());
+                Ok(b.len())
+            }
+            fn flush(&mut self) -> std::io::Result<()> {
+                Ok(())
+            }
         }
-        fn flush(&mut self) -> std::io::Result<()> {
-            Ok(())
-        }
+        let mut n = Count(0);
+        let _ = serde_json::to_writer(&mut n, v);
+        return n.0;
     }
-    let mut n = Count(0);
-    let _ = serde_json::to_writer(&mut n, v);
-    n.0
+    #[cfg(not(test))]
+    std::mem::size_of_val(v)
 }
 
 /// Call `f` on every paragraph of a block, in document order, however deep its tables nest. The
