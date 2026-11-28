@@ -32,7 +32,7 @@ with zipfile.ZipFile(required[1]) as aar:
     if len(aar.read('classes.jar')) < 1000:
         raise SystemExit('Published Android classes are missing or unexpectedly empty')
     names = set(aar.namelist())
-    for abi in ('arm64-v8a', 'x86_64'):
+    for abi in ('arm64-v8a',):
         expected_so = f'jni/{abi}/libdoc_engine.so'
         if expected_so not in names:
             raise SystemExit(f'Missing native JNI library in AAR: {expected_so}')

@@ -42,7 +42,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@nightly
         with:
           components: rust-src
-          targets: aarch64-linux-android,x86_64-linux-android
+          targets: aarch64-linux-android
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: rust
@@ -96,7 +96,7 @@ jobs:
           import os
           from pathlib import Path
           Path('release-notes.md').write_text(
-              'Precompiled Kotlin Multiplatform + Rust document engine SDK: Android AAR (arm64-v8a, x86_64), metadata and iOS KLIBs.\n\n'
+              'Precompiled Kotlin Multiplatform + Rust document engine SDK: Android AAR (arm64-v8a), metadata and iOS KLIBs.\n\n'
               'Coordinate: `com.anto426:doc-engine-sdk:' + os.environ['SDK_VERSION'] + '`\n\n'
               'Source: ' + os.environ['GITHUB_SHA'] + '\n'
           )
