@@ -4,11 +4,10 @@ use skrifa::instance::{LocationRef, Size};
 use skrifa::outline::{DrawSettings, OutlinePen};
 use skrifa::{FontRef, GlyphId, MetadataProvider};
 
-static FONT: &[u8] = include_bytes!("../../../assets/fonts/DancingScript.ttf");
+static FONT: &[u8] = include_bytes!("../../../assets/fonts/SourceSans3-Regular.ttf");
 
-/// Inter Regular, the interface font. Typed signatures fall back to it, slanted, for characters
-/// the script font lacks (Dancing Script is Latin and Vietnamese only: no Cyrillic or Greek).
-pub static INTER_REGULAR: &[u8] = include_bytes!("../../../assets/fonts/Inter-Regular.ttf");
+/// Shared fallback face (deduplicated with wordcraft-fonts in .rodata to minimize binary size).
+pub static INTER_REGULAR: &[u8] = include_bytes!("../../../assets/fonts/SourceSans3-Regular.ttf");
 
 /// Forward slant of fallback glyphs in a typed signature (about 12°), so they lean like the script.
 const FALLBACK_SLANT: f64 = 0.21;

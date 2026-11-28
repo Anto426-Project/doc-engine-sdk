@@ -36,6 +36,15 @@ impl FontDb {
                 }
             }
         }
+        #[cfg(target_os = "android")]
+        {
+            for sys_family in ["Roboto", "Noto Sans"] {
+                self.load_cataloged(sys_family);
+                if let Some(f) = self.find(sys_family, style) {
+                    return f;
+                }
+            }
+        }
         self.find(FALLBACK_FAMILY, style)
             .or_else(|| self.find(FALLBACK_FAMILY, "Regular"))
             .or_else(|| self.read_faces().first().cloned())

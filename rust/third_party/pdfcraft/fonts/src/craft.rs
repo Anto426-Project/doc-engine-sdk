@@ -143,19 +143,19 @@ static LATIN_SCRIPTS: &[&str] = &["Latn", "Cyrl", "Grek"];
 /// and Kazakh `әже` no), so letters like қ, ғ, ҳ, ә, ө, ү, ұ and һ have no face at all without
 /// these.
 static INTER_REGULAR_FACE: EmbeddedFace = EmbeddedFace {
-    family: "Inter",
+    family: "Source Sans 3",
     style: "Regular",
     scripts: LATIN_SCRIPTS,
     index: 0,
-    bytes: include_bytes!("../../../assets/fonts/Inter-Regular.ttf"),
+    bytes: include_bytes!("../../../assets/fonts/SourceSans3-Regular.ttf"),
     role: None,
 };
 static INTER_SEMIBOLD_FACE: EmbeddedFace = EmbeddedFace {
-    family: "Inter",
-    style: "SemiBold",
+    family: "Source Sans 3",
+    style: "Regular",
     scripts: LATIN_SCRIPTS,
     index: 0,
-    bytes: include_bytes!("../../../assets/fonts/Inter-SemiBold.ttf"),
+    bytes: include_bytes!("../../../assets/fonts/SourceSans3-Regular.ttf"),
     role: None,
 };
 

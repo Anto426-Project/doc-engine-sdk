@@ -272,7 +272,11 @@ pub fn system_font_dirs() -> Vec<std::path::PathBuf> {
         return dirs;
     }
     let home = std::env::var_os("HOME").map(std::path::PathBuf::from);
-    if cfg!(target_os = "macos") {
+    if cfg!(target_os = "android") {
+        dirs.extend(["/system/fonts", "/product/fonts", "/system_ext/fonts", "/data/fonts/files"].map(Into::into));
+    } else if cfg!(target_os = "ios") {
+        dirs.extend(["/System/Library/Fonts", "/System/Library/Fonts/Core", "/System/Library/Fonts/CoreAddition"].map(Into::into));
+    } else if cfg!(target_os = "macos") {
         dirs.extend(["/System/Library/Fonts", "/Library/Fonts"].map(Into::into));
         if let Some(h) = &home {
             dirs.push(h.join("Library/Fonts"));
